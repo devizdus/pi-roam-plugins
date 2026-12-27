@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Keep desktop wallpapers visible through Framelift’s Coding card, sidebar and title bar. The composer and terminal screen follow panel opacity without changing terminal text colours. Disabling wallpaper restores the theme.
 - Add English documentation, covers, screenshots and a demo video. The Chinese documentation moves to `*.zh-CN.md`.
 - Recommend in-app Git installation on desktop. Distinguish a missing terminal CLI from a Pi server without npm.
 

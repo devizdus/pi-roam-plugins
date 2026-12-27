@@ -19,6 +19,21 @@ test("background transparency is conversation-scoped and overlays restore opaque
 	assert.ok(css.includes("--semantic-color-background-surface: var(--cn-wallpaper-surface)"));
 });
 
+test("desktop wallpaper clears Framelift’s backing paint without replacing theme or terminal palettes", () => {
+	const css = readFileSync(new URL("../background.module.css", import.meta.url), "utf8");
+	assert.match(css, /\.backgroundActive:root :global\(\[data-frame\]\)\s*\{\s*background: transparent;/);
+	assert.match(
+		css,
+		/\.backgroundActive:root :global\(\[data-coding-app="desktop"\] > main\)::before\s*\{\s*--frame-content: transparent;\s*\}/,
+	);
+	assert.match(
+		css,
+		/\[data-composer-field\]\)\s*\{\s*--frame-field: var\(--semantic-color-background-fill-secondary\)/,
+	);
+	assert.match(css, /\[data-terminal-screen\][^{}]*\{[^}]*var\(--term-bg,[^}]*var\(--cn-wallpaper-panel-opacity,/);
+	assert.doesNotMatch(css, /--term-bg\s*:|--frame\s*:/);
+});
+
 test("unreadable file handles surface a read error rather than a misleading storage failure", async () => {
 	const file = {
 		size: 100,

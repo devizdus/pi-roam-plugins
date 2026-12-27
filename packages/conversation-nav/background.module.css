@@ -36,13 +36,32 @@
 .backgroundActive :global(body) {
 	isolation: isolate;
 }
-.backgroundActive :global([data-frame]) {
+.backgroundActive:root :global([data-frame]) {
 	background: transparent;
 }
 
+/* Framelift paints an opaque card behind Coding. Override only its paint tokens, not the
+ * card geometry, border, tab layout or the canvas used by menus and other apps. */
+.backgroundActive:root :global([data-coding-app="desktop"] > main)::before {
+	--frame-content: transparent;
+}
+.backgroundActive:root :global([data-coding-session] [data-composer-field]) {
+	--frame-field: var(--semantic-color-background-fill-secondary);
+}
+
+/* The terminal screen has its own palette. Tint only the backing layer; keep --term-bg
+ * intact for inverse text, selections and explicit per-cell colours. */
+.backgroundActive:root :global([data-coding-session] [data-terminal] > div:has(> [data-terminal-screen])) {
+	background-color: color-mix(
+		in srgb,
+		var(--term-bg, var(--cn-wallpaper-canvas)) var(--cn-wallpaper-panel-opacity, 22%),
+		transparent
+	);
+}
+
 /* Desktop shell tint is independent from cards/composer; avoid stacking opaque tab fills. */
-.backgroundActive:root :global([data-frame]) :global([data-coding-sidebar]),
-.backgroundActive:root :global([data-frame] > header),
+.backgroundActive:root :global([data-frame] [data-coding-app] > [data-coding-sidebar]),
+.backgroundActive:root :global([data-frame][data-area] > header),
 .backgroundActive:root :global([data-coding-strip]),
 .backgroundActive:root :global([data-pane-tabs]) {
 	background: color-mix(in srgb, var(--cn-wallpaper-canvas) var(--cn-wallpaper-chrome-opacity, 22%), transparent);
@@ -50,7 +69,7 @@
 	backdrop-filter: var(--cn-wallpaper-glass-filter, none);
 }
 .backgroundActive:root :global([data-coding-strip] [data-coding-chip][data-active]),
-.backgroundActive:root :global([data-pane-tab][data-active]) {
+.backgroundActive:root :global([data-pane-tabs] [data-pane-tab][data-active]) {
 	background: color-mix(in srgb, var(--cn-wallpaper-fill) var(--cn-wallpaper-chrome-opacity, 22%), transparent);
 }
 /* Some desktop layouts host the strip in the header: tint and blur its parent only once. */
