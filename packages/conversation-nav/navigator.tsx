@@ -15,7 +15,7 @@ import {
 	useState,
 } from "react";
 import { useDestinationFlash } from "./destination.ts";
-import { placePreview } from "./geometry.ts";
+import { placePreview, RAIL_INSET, railPadding } from "./geometry.ts";
 import { HelpPanel } from "./help-panel.tsx";
 import { useHistory } from "./history.ts";
 import { Icon } from "./icons.tsx";
@@ -31,12 +31,40 @@ import { SettingsEditor } from "./settings.tsx";
 
 type SearchMode = "search" | "bookmarks" | "history" | "settings" | "help";
 type Props = { session: SessionId; conversation: ConversationKey; root: HTMLElement };
+type AppliedPadding = { element: HTMLElement; previous: string };
+/** Restore the columns' own padding after the rail no longer needs the gutter. */
+function restoreColumnPadding(applied: AppliedPadding[]) {
+	for (const { element, previous } of applied) {
+		if (previous) element.style.setProperty("--transcript-column-padding", previous);
+		else element.style.removeProperty("--transcript-column-padding");
+	}
+}
+/** The transcript's content column and the dock column holding the composer, which share the same keylines. */
+function conversationColumns(scroller: HTMLElement, content: HTMLElement | null): HTMLElement[] {
+	const columns: HTMLElement[] = content ? [content] : [];
+	const section = scroller.closest<HTMLElement>("[data-transcript]");
+	for (const container of [section, section?.parentElement]) {
+		if (!container) continue;
+		for (const column of container.querySelectorAll<HTMLElement>(
+			":scope > [class*='_column_host'] > [class*='_column_column']",
+		)) {
+			if (!columns.includes(column)) columns.push(column);
+		}
+	}
+	return columns;
+}
 export function Navigator({ session, conversation, root }: Props) {
 	const { t } = useMessages(texts);
 	const history = useHistory(session, conversation);
 	const link = useComponent(TranscriptEntryLink);
 	const [scroller, setScroller] = useState<HTMLElement | null>(null);
 	const [position, setPosition] = useState({ left: 0, top: 0, height: 0, width: 0 });
+	const gutter = useRef<{
+		width: number;
+		content: HTMLElement | null;
+		columns: HTMLElement[];
+		applied: AppliedPadding[];
+	}>({ width: -1, content: null, columns: [], applied: [] });
 	const [active, setActive] = useState(0);
 	const [hovered, setHovered] = useState<number | undefined>();
 	const [frozenWindow, setFrozenWindow] = useState<readonly Turn[]>();
@@ -89,6 +117,33 @@ export function Navigator({ session, conversation, root }: Props) {
 		const measure = () => {
 			frame = 0;
 			const r = scroller.getBoundingClientRect();
+			const content = scroller.querySelector<HTMLElement>("[data-selectable]");
+			const columns = conversationColumns(scroller, content);
+			const layout = gutter.current;
+			const sameLayout =
+				layout.width === r.width &&
+				layout.content === content &&
+				layout.columns.length === columns.length &&
+				layout.columns.every((column, index) => column === columns[index]);
+			if (!sameLayout) {
+				restoreColumnPadding(layout.applied);
+				layout.applied = [];
+				if (content) {
+					const basePadding = Number.parseFloat(getComputedStyle(content).paddingLeft) || 0;
+					const padding = railPadding(content.getBoundingClientRect().left, r.left, basePadding);
+					if (padding > basePadding) {
+						const value = `${padding}px`;
+						for (const column of columns) {
+							const previous = column.style.getPropertyValue("--transcript-column-padding");
+							column.style.setProperty("--transcript-column-padding", value);
+							layout.applied.push({ element: column, previous });
+						}
+					}
+				}
+				layout.width = r.width;
+				layout.content = content;
+				layout.columns = columns;
+			}
 			setPosition((old) => {
 				const next = { left: r.left, top: Math.max(8, r.top), height: r.height, width: r.width };
 				return Object.keys(next).every((k) => next[k as keyof typeof next] === old[k as keyof typeof old])
@@ -206,6 +261,16 @@ export function Navigator({ session, conversation, root }: Props) {
 		};
 	}, [open, root, scroller, position]);
 	useEffect(() => () => clearTimeout(previewTimer.current), []);
+	useEffect(() => {
+		const layout = gutter.current;
+		return () => {
+			restoreColumnPadding(layout.applied);
+			layout.applied = [];
+			layout.width = -1;
+			layout.content = null;
+			layout.columns = [];
+		};
+	}, []);
 
 	function toggleBookmark(entry: number) {
 		setBookmarks((old) => {
@@ -325,11 +390,10 @@ export function Navigator({ session, conversation, root }: Props) {
 		position.height > 160 &&
 		root.getClientRects().length > 0;
 	const style = {
-		"--nav-left": `${position.left + 8}px`,
+		"--nav-left": `${position.left + RAIL_INSET}px`,
 		"--reload-left": `${position.left + position.width - 44}px`,
 		"--reload-top": `${position.top + 10}px`,
 		"--nav-top": `${position.top + position.height / 2}px`,
-		"--nav-edge-top": `${position.top + 12}px`,
 		"--nav-height": `${Math.min(560, position.height - 48)}px`,
 		"--panel-left": `${dialogPlacement.left}px`,
 		"--panel-top": `${dialogPlacement.top}px`,

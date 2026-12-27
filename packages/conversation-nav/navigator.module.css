@@ -127,7 +127,7 @@
 	flex: 1 1 12px;
 	min-height: 5px;
 	max-height: 24px;
-	width: 48px;
+	width: 36px;
 	padding: 0 0 0 13px;
 	text-decoration: none;
 	border-radius: 0;
@@ -550,19 +550,6 @@
 	}
 }
 @media (max-width: 640px) {
-	.rail {
-		left: calc(var(--nav-left) + 2px);
-		top: var(--nav-edge-top);
-		transform: none;
-		background: var(--cn-bg);
-		border: 1px solid var(--cn-line);
-		padding: 2px;
-		width: 36px;
-	}
-	.ticks,
-	.divider {
-		display: none;
-	}
 	.dialog {
 		left: var(--panel-left);
 		top: var(--panel-top);
@@ -937,17 +924,6 @@
 		visibility: visible;
 		pointer-events: auto;
 		transform: none;
-	}
-}
-@media (max-width: 640px) {
-	.rail {
-		top: calc(var(--nav-edge-top) + 40px);
-	}
-	.railSettings {
-		top: -40px;
-		left: 2px;
-		background: var(--cn-bg);
-		border-color: var(--cn-line);
 	}
 }
 /* Keep the hover path continuous between the rail and its floating settings button. */
