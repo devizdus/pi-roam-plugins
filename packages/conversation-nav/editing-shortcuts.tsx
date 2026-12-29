@@ -15,6 +15,7 @@ import {
 } from "./editing-model.ts";
 import { makeStash, PromptStash } from "./editing-state.ts";
 import { useIndexedMessages } from "./history-index.ts";
+import { DraftImages } from "./image-strip.tsx";
 import { matchesChord } from "./keybindings.ts";
 import { messages as texts } from "./messages.ts";
 import styles from "./navigator.module.css";
@@ -149,6 +150,7 @@ export function EditingShortcuts({ where }: ComposerButtonProps) {
 					: "stashRestored";
 	return (
 		<span ref={marker} hidden>
+			{field && <DraftImages workspace={where.workspace} field={field} value={value} />}
 			{field &&
 				(stash || notice) &&
 				createPortal(

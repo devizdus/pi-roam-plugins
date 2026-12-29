@@ -19,6 +19,7 @@ import { placePreview, RAIL_INSET, railPadding } from "./geometry.ts";
 import { HelpPanel } from "./help-panel.tsx";
 import { useHistory } from "./history.ts";
 import { Icon } from "./icons.tsx";
+import { SentImages } from "./image-strip.tsx";
 import { displayChord, matchesChord } from "./keybindings.ts";
 import { messages as texts } from "./messages.ts";
 import { complete, search, suggest, type Turn, termsOf, turnIndexAt, windowCapacity, windowTurns } from "./model.ts";
@@ -398,9 +399,14 @@ export function Navigator({ session, conversation, root }: Props) {
 		"--panel-left": `${dialogPlacement.left}px`,
 		"--panel-top": `${dialogPlacement.top}px`,
 	} as CSSProperties;
-	if (!visible) return null;
+	const pictures =
+		history.available && scroller ? (
+			<SentImages workspace={session} entries={history.entries} scroller={scroller} />
+		) : null;
+	if (!visible) return pictures;
 	return (
 		<div className={styles.scope} style={style} data-conversation-navigator="">
+			{pictures}
 			<button
 				type="button"
 				className={styles.pageReload}

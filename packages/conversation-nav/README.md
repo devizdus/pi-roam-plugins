@@ -98,6 +98,8 @@ Only remember a keyword? Press <kbd>Ctrl</kbd> + <kbd>F</kbd> or click the magni
 
 ## Composer
 
+**Image references.** In a session, image files appear above the draft and your sent messages, with `[Image #1]`, `[Image #2]` at their original positions. Remove a draft image with × or open a sent thumbnail for the native preview. Upload progress, unreadable files and other attachments keep their native chips. Only the display changes; numbering starts over for each message.
+
 **Mid-draft and want to ask a short question first?** Press <kbd>Ctrl</kbd> + <kbd>S</kbd> to stash the long draft and clear the composer. After you send the temporary question, the original draft comes back automatically. If you change your mind, press the shortcut again in the empty composer to restore it.
 
 A failed send does not lose stashed content. If you have already started a new draft, click **Restore** to insert the stashed content before the new draft. An existing stash is never overwritten. While attachments are uploading, the plugin prevents stashing or deleting the uploading attachments.

@@ -9,6 +9,7 @@ const time = (at: number) => (at ? formatTime(at, DATE) : "");
 export const messages = conversationNavPlugin.messages({
 	en: {
 		...panelEn,
+		removeImage: (n: number) => `Remove image #${n}`,
 		...backgroundEn,
 		...helpUpdatesEn,
 		settings: "Conversation Toolkit",
@@ -109,6 +110,7 @@ export const messages = conversationNavPlugin.messages({
 	},
 	"zh-Hans": {
 		...panelZh,
+		removeImage: (n: number) => `移除图片 #${n}`,
 		...backgroundZh,
 		...helpUpdatesZh,
 		settings: "会话工具箱",
@@ -203,6 +205,7 @@ export const messages = conversationNavPlugin.messages({
 	},
 	de: {
 		...panelDe,
+		removeImage: (n: number) => `Bild #${n} entfernen`,
 		...backgroundDe,
 		...helpUpdatesDe,
 		settings: "Gesprächswerkzeuge",

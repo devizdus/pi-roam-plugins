@@ -76,5 +76,5 @@ export function useHistory(session: SessionId, conversation: ConversationKey) {
 	const turns = useMemo(() => turnsOf(messages), [messages]);
 	const words = useMemo(() => vocabulary(messages), [messages]);
 	const available = hold.kind === "ready" && read !== undefined;
-	return { messages, turns, words, loading, error, available, retry: () => setAttempt((n) => n + 1) };
+	return { entries, messages, turns, words, loading, error, available, retry: () => setAttempt((n) => n + 1) };
 }
